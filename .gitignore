@@ -8,11 +8,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Generated outputs, databases & model weights
-outputs/
-*.db
-*.sqlite
-*.sqlite3
+# Model weights
 *.pt
 *.onnx
 

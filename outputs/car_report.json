@@ -1,0 +1,18 @@
+[
+  {
+    "source": "car.jpg",
+    "plates": [
+      {
+        "text": "MYPL8S",
+        "detection_confidence": 0.95,
+        "ocr_confidence": 0.9457,
+        "bbox": [
+          306,
+          337,
+          554,
+          399
+        ]
+      }
+    ]
+  }
+]

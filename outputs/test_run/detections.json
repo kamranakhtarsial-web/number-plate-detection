@@ -1,0 +1,145 @@
+[
+  {
+    "source": "test_images\\georgescutelnicu_1.jpg",
+    "plates": [
+      {
+        "text": "JUL CI ZCOOL4U",
+        "detection_confidence": 0.5878,
+        "ocr_confidence": 0.6935,
+        "bbox": [
+          744,
+          689,
+          931,
+          777
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\georgescutelnicu_2.jpg",
+    "plates": [
+      {
+        "text": "LB66 HXX",
+        "detection_confidence": 0.9067,
+        "ocr_confidence": 0.8184,
+        "bbox": [
+          186,
+          445,
+          313,
+          496
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\georgescutelnicu_3.jpg",
+    "plates": [
+      {
+        "text": "TM 57 AMR",
+        "detection_confidence": 0.9612,
+        "ocr_confidence": 0.8867,
+        "bbox": [
+          147,
+          538,
+          289,
+          613
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\keremberke_CarLongPlate686_jpg.rf.97172961f3f90ae6e4b0ef1edfa24b98.jpg",
+    "plates": [
+      {
+        "text": "61469172",
+        "detection_confidence": 0.8854,
+        "ocr_confidence": 0.7534,
+        "bbox": [
+          251,
+          187,
+          343,
+          218
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\keremberke_CarLongPlate834_jpg.rf.c6da1db4c7c6ce9d9d864a90bb46ff1d.jpg",
+    "plates": [
+      {
+        "text": "61E-16159",
+        "detection_confidence": 0.9666,
+        "ocr_confidence": 0.469,
+        "bbox": [
+          161,
+          136,
+          272,
+          170
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\keremberke_CarLongPlateGen3663_jpg.rf.26f54b241dbee94a3faabc9a08fd638a.jpg",
+    "plates": [
+      {
+        "text": "35981",
+        "detection_confidence": 0.9718,
+        "ocr_confidence": 0.8704,
+        "bbox": [
+          253,
+          134,
+          336,
+          177
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\nickmuchi_skoda-india-front-license-plate.jpg",
+    "plates": [
+      {
+        "text": null,
+        "detection_confidence": 0.4295,
+        "ocr_confidence": 0.0,
+        "bbox": [
+          266,
+          285,
+          312,
+          300
+        ]
+      },
+      {
+        "text": "MH20 DV 2363",
+        "detection_confidence": 0.843,
+        "ocr_confidence": 0.7887,
+        "bbox": [
+          675,
+          379,
+          810,
+          417
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\UniqueData_1122705.jpg",
+    "plates": [
+      {
+        "text": "CALI4YA",
+        "detection_confidence": 0.6814,
+        "ocr_confidence": 0.9801,
+        "bbox": [
+          818,
+          409,
+          951,
+          485
+        ]
+      }
+    ]
+  },
+  {
+    "source": "test_images\\UniqueData_1122716.jpg",
+    "plates": []
+  }
+]
