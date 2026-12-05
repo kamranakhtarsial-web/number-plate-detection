@@ -1,0 +1,6 @@
+ultralytics
+opencv-python
+easyocr
+huggingface_hub
+torch
+numpy

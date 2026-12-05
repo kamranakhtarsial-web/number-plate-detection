@@ -1,0 +1,41 @@
+{
+  "currency": "PKR",
+  "due_days": 7,
+  "speed_limit_kmh": 60,
+  "speed_tolerance_kmh": 5,
+  "cooldown_seconds": 60,
+  "wrong_way_min_displacement_px": 25,
+  "no_parking_dwell_seconds": 10.0,
+  "violations": {
+    "OVERSPEED_MINOR": {
+      "title": "Minor Overspeeding",
+      "description": "Exceeding speed limit by 6-20 km/h",
+      "fine_amount": 1500
+    },
+    "OVERSPEED_MAJOR": {
+      "title": "Major Overspeeding",
+      "description": "Exceeding speed limit by more than 20 km/h",
+      "fine_amount": 3000
+    },
+    "RED_LIGHT": {
+      "title": "Red Light Violation",
+      "description": "Crossing the stop line while traffic signal is red",
+      "fine_amount": 2000
+    },
+    "WRONG_WAY": {
+      "title": "Wrong-Way Driving",
+      "description": "Driving against the permitted lane direction",
+      "fine_amount": 2500
+    },
+    "NO_HELMET": {
+      "title": "No Safety Helmet",
+      "description": "Riding a motorcycle without a protective helmet",
+      "fine_amount": 1000
+    },
+    "NO_PARKING": {
+      "title": "No-Parking Violation",
+      "description": "Stopping in a restricted no-parking zone",
+      "fine_amount": 1000
+    }
+  }
+}
