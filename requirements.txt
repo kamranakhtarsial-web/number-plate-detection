@@ -4,3 +4,6 @@ easyocr
 huggingface_hub
 torch
 numpy
+streamlit
+pillow
+pandas

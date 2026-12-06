@@ -166,6 +166,29 @@ class ChallanService:
                 (plate, vehicle.owner_name.strip(), vehicle.email.strip(), vehicle.phone.strip(), vehicle.vehicle_model.strip()),
             )
 
+    def list_vehicles(self, search_query: str = "") -> list[VehicleRecord]:
+        """List registered vehicles, optionally filtered by plate or owner."""
+        query = search_query.strip()
+        with self._connect() as conn:
+            if query:
+                like = f"%{query}%"
+                rows = conn.execute(
+                    "SELECT * FROM vehicles WHERE plate_number LIKE ? OR owner_name LIKE ? OR vehicle_model LIKE ? ORDER BY plate_number ASC",
+                    (f"%{normalize_plate(query) or query}%", like, like),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM vehicles ORDER BY plate_number ASC").fetchall()
+        return [VehicleRecord(**dict(row)) for row in rows]
+
+    def delete_vehicle(self, plate_number: str) -> bool:
+        """Delete a vehicle record by plate number."""
+        plate = normalize_plate(plate_number)
+        if not plate:
+            return False
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM vehicles WHERE plate_number = ?", (plate,))
+            return cur.rowcount > 0
+
     def lookup_vehicle(self, plate_number: str) -> VehicleRecord | None:
         plate = normalize_plate(plate_number)
         if not plate:
@@ -331,6 +354,15 @@ class ChallanService:
             else:
                 rows = conn.execute("SELECT * FROM challans ORDER BY issued_at DESC LIMIT ?", (limit,)).fetchall()
         return [ChallanRecord(**dict(row)) for row in rows]
+
+    def update_challan_status(self, challan_id: str, status: str) -> bool:
+        """Update payment/resolution status for an issued challan."""
+        normalized = status.strip().upper()
+        if normalized not in {"UNPAID", "PAID", "DISPUTED", "CANCELLED"}:
+            raise ValueError(f"Unsupported challan status: {status}")
+        with self._connect() as conn:
+            cur = conn.execute("UPDATE challans SET status = ? WHERE challan_id = ?", (normalized, challan_id))
+            return cur.rowcount > 0
 
 
 def _cli() -> int:

@@ -6,6 +6,7 @@ import argparse
 import logging
 import sys
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -117,6 +118,56 @@ def _detect_plate_for_vehicle(
     return max(readable, key=lambda d: d.detection_confidence * max(d.ocr_confidence, 0.1)) if readable else None
 
 
+def process_frame_violation(
+    plate_recognizer: NumberPlateRecognizer,
+    challan_service: ChallanService,
+    frame: np.ndarray,
+    source_name: str,
+    measured_speed_kmh: float | None = None,
+    forced_violation: str | None = None,
+    send_email: bool = False,
+) -> tuple[list[PlateDetection], np.ndarray, list[ChallanRecord], str]:
+    """Detect plates in one BGR frame, evaluate rule/speed, and issue E-Challans."""
+    detections = plate_recognizer.detect(frame)
+    annotated = plate_recognizer.annotate_frame(frame, detections)
+    if not detections:
+        msg = f"{source_name} | No license plate detected; no challan issued."
+        logger.info(msg)
+        return detections, annotated, [], msg
+
+    code = forced_violation
+    note = f"Measured {measured_speed_kmh:.1f} km/h" if measured_speed_kmh is not None else ""
+    if code is None and measured_speed_kmh is not None:
+        code = challan_service.evaluate_speed(measured_speed_kmh)
+        note = f"Measured {measured_speed_kmh:.1f} km/h (Limit {challan_service.rules.speed_limit_kmh:.0f} km/h)"
+        if code is None:
+            msg = f"{source_name} | Speed {measured_speed_kmh:.1f} km/h within limit. No challan issued."
+            logger.info(msg)
+            return detections, annotated, [], msg
+    if code is None:
+        msg = f"{source_name} | No speed or violation supplied. Skipping."
+        logger.info(msg)
+        return detections, annotated, [], msg
+
+    cv2.rectangle(annotated, (0, 0), (annotated.shape[1], 40), (0, 0, 180), -1)
+    cv2.putText(annotated, f"VIOLATION: {code}" + (f" | {note}" if note else ""), (12, 27),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.62, (255, 255, 255), 2, cv2.LINE_AA)
+
+    issued = []
+    for det in detections:
+        if not det.text:
+            logger.warning("%s | Plate at %s unreadable.", source_name, det.bbox)
+            continue
+        if (rec := challan_service.issue_challan(det.text, code, annotated, det.crop, note, send_email)) is not None:
+            issued.append(rec)
+
+    if issued:
+        msg = f"Issued {len(issued)} E-Challan(s) for {code}."
+    else:
+        msg = f"Violation {code} triggered, but no new challan was issued (cooldown active or OCR unreadable)."
+    return detections, annotated, issued, msg
+
+
 def process_image_violation(
     plate_recognizer: NumberPlateRecognizer,
     challan_service: ChallanService,
@@ -131,35 +182,15 @@ def process_image_violation(
     if frame is None:
         raise RuntimeError(f"Could not read image: {image_path}")
 
-    detections = plate_recognizer.detect(frame)
-    annotated = plate_recognizer.annotate_frame(frame, detections)
-    if not detections:
-        logger.info("%s | No license plate detected; no challan issued.", image_path.name)
-        return []
-
-    code = forced_violation
-    note = f"Measured {measured_speed_kmh:.1f} km/h" if measured_speed_kmh is not None else ""
-    if code is None and measured_speed_kmh is not None:
-        code = challan_service.evaluate_speed(measured_speed_kmh)
-        note = f"Measured {measured_speed_kmh:.1f} km/h (Limit {challan_service.rules.speed_limit_kmh:.0f} km/h)"
-        if code is None:
-            logger.info("%s | Speed %.1f km/h within limit. No challan issued.", image_path.name, measured_speed_kmh)
-            return []
-    if code is None:
-        logger.info("%s | No --speed or --violation supplied. Skipping.", image_path.name)
-        return []
-
-    cv2.rectangle(annotated, (0, 0), (annotated.shape[1], 40), (0, 0, 180), -1)
-    cv2.putText(annotated, f"VIOLATION: {code}" + (f" | {note}" if note else ""), (12, 27),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.62, (255, 255, 255), 2, cv2.LINE_AA)
-
-    issued = []
-    for det in detections:
-        if not det.text:
-            logger.warning("%s | Plate at %s unreadable.", image_path.name, det.bbox)
-            continue
-        if (rec := challan_service.issue_challan(det.text, code, annotated, det.crop, note, send_email)) is not None:
-            issued.append(rec)
+    _, annotated, issued, _ = process_frame_violation(
+        plate_recognizer,
+        challan_service,
+        frame,
+        image_path.name,
+        measured_speed_kmh,
+        forced_violation,
+        send_email,
+    )
 
     if show_window:
         try:
@@ -221,6 +252,7 @@ def process_video_violations(
     allowed_direction: str, red_light_forced: bool, light_roi: tuple[int, int, int, int] | None,
     no_parking_roi: tuple[int, int, int, int] | None, send_email: bool, save_video: bool,
     show_window: bool, output_dir: Path,
+    progress_callback: Callable[[int, int, np.ndarray, list[ChallanRecord]], None] | None = None,
 ) -> list[ChallanRecord]:
     """Track vehicles in video/webcam and issue challans on violations."""
     vehicle_model = YOLO(vehicle_weights)
@@ -233,6 +265,7 @@ def process_video_violations(
     writer, issued, gui = None, [], show_window
     try:
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         if save_video and w > 0 and h > 0:
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -285,6 +318,8 @@ def process_video_violations(
 
             if writer is not None:
                 writer.write(annotated)
+            if progress_callback is not None:
+                progress_callback(frame_idx, total_frames, annotated, issued)
             if gui:
                 gui = _safe_imshow("Traffic Rule Enforcement & E-Challan", annotated)
                 if gui and (cv2.waitKey(1) & 0xFF) in (ord("q"), 27):

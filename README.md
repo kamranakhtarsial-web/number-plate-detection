@@ -1,20 +1,28 @@
 # Automatic Number Plate Recognition (ANPR) & E-Challan System
 
-An end-to-end **ANPR and Automated Traffic E-Challan System** built with **YOLOv8**, **EasyOCR**, **OpenCV**, **SQLite**, and **Hugging Face Hub**.
+An end-to-end **ANPR and Automated Traffic E-Challan System** built with **YOLOv8**, **EasyOCR**, **OpenCV**, **SQLite**, **Streamlit**, and **Hugging Face Hub**.
 
-It detects vehicle license plates in images, folders, videos, and live webcams, evaluates configurable driving rules (`rules.json`), looks up registered owners in SQLite, generates printable **E-Challan PNG slips** with evidence photos, and optionally sends SMTP email alerts.
+It detects vehicle license plates in images, folders, videos, and live webcams, evaluates configurable driving rules (`rules.json`), looks up registered owners in SQLite, generates printable **E-Challan PNG slips** with evidence photos, optionally sends SMTP email alerts, and provides an interactive **Streamlit Command Center UI**.
 
 ---
 
 ## Visual Showcase
 
-### 1. License Plate Detection (`number_plate_detection.py`)
+### 1. Streamlit Command Center UI (`app.py`)
+
+Run `streamlit run app.py` to open the interactive web dashboard at `http://localhost:8501`:
+
+| Plate Scanner (`car.jpg` · `MYPL8S` at 94.6% OCR) | E-Challan Ledger & KPI Analytics |
+| :---: | :---: |
+| <img src="docs/streamlit_plate_scanner.png" width="440" alt="Streamlit Plate Scanner UI" /> | <img src="docs/streamlit_challan_ledger.png" width="440" alt="Streamlit E-Challan Ledger UI" /> |
+
+### 2. License Plate Detection (`number_plate_detection.py`)
 
 | Sample Input (`car.jpg`) | Annotated Output (`MYPL8S` · 95% confidence) |
 | :---: | :---: |
 | <img src="car.jpg" width="380" alt="Original sample car" /> | <img src="docs/car_detected.jpg" width="380" alt="Detected plate MYPL8S" /> |
 
-### 2. Automated E-Challan Notices (`violation_detector.py` + `challan_service.py`)
+### 3. Automated E-Challan Notices (`violation_detector.py` + `challan_service.py`)
 
 Each triggered violation saves an evidence frame, embeds the cropped plate, looks up vehicle ownership in SQLite, and generates a printable slip:
 
@@ -80,6 +88,8 @@ Tested across `car.jpg` and 9 downloaded vehicle images in `test_images/`:
 
 ```text
 number-plate-detection/
+├── app.py                      # Streamlit Command Center Web UI/UX
+├── .streamlit/config.toml        # Dark slate theme & upload settings
 ├── number_plate_detection.py   # YOLOv8 plate detector + EasyOCR reader CLI
 ├── violation_detector.py       # Traffic rule enforcement & video tracking CLI
 ├── challan_service.py          # SQLite registry, slip PNG generator & SMTP alerts
@@ -94,9 +104,16 @@ number-plate-detection/
 
 ---
 
-## Quick Start
+## Quick Start & Complete Command Guide
 
-### 1. Setup Environment
+### 1. Clone & Setup Environment
+
+```bash
+git clone https://github.com/kamranakhtarsial-web/number-plate-detection.git
+cd number-plate-detection
+```
+
+**Windows (PowerShell):**
 
 ```powershell
 python -m venv venv
@@ -104,40 +121,84 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### 2. Run Number Plate Detection (ANPR)
+**Linux / macOS (Bash):**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Launch the Streamlit Web UI (Recommended)
+
+```bash
+streamlit run app.py
+```
+
+Open **`http://localhost:8501`** in your browser. To specify a custom port:
+
+```bash
+streamlit run app.py --server.port 8501
+```
+
+The interactive **ANPR & E-Challan Command Center** provides four dedicated workspaces:
+
+- **Plate Scanner (ANPR):** Scan sample gallery images, uploaded photos, webcam snapshots, or batch folders with side-by-side raw vs. CLAHE OCR crops, confidence bars, SQLite owner matching, and JSON/PNG exports.
+- **Violation & E-Challan Studio:** Simulate speed radar or trigger traffic violations on images and uploaded videos with live tracking previews, slip generation, and one-click PNG/MP4 downloads.
+- **E-Challan Ledger:** Monitor KPI metrics (total, unpaid, paid, outstanding fines), search/filter challans, inspect generated slips and evidence photos, export CSV, and toggle `UNPAID` / `PAID` / `DISPUTED` / `CANCELLED` statuses.
+- **Registry & Rules:** Add, search, update, or remove registered vehicle owners in SQLite and edit traffic thresholds & fine amounts directly in `rules.json`.
+
+### 3. Run Number Plate Detection (CLI)
 
 ```bash
 # Single image (save plate crops & JSON report)
 python number_plate_detection.py --source car.jpg --save-crops --json --no-show
 
-# Batch process a folder of images
+# Batch process all images in a folder
 python number_plate_detection.py --source test_images --output outputs/test_run --save-crops --json --no-show
 
-# Video file or live webcam
+# Video file or live webcam feed
 python number_plate_detection.py --source traffic.mp4 --conf 0.45
 python number_plate_detection.py --source 0
+
+# Custom detection/OCR thresholds & compute device
+python number_plate_detection.py --source car.jpg --conf 0.40 --ocr-conf 0.20 --device cpu --no-show
 ```
 
-### 3. Issue E-Challans & Manage Vehicle Registry
+### 4. Run Violation Enforcement & E-Challan Pipeline (CLI)
 
 ```bash
-# Overspeed check on an image or folder (e.g., 82 km/h in a 60 km/h zone)
+# Overspeed check on an image (e.g., 82 km/h in a 60 km/h zone)
 python violation_detector.py --source car.jpg --speed 82 --no-show
 
-# Trigger a specific violation rule
+# Trigger a specific violation rule (RED_LIGHT, WRONG_WAY, NO_HELMET, NO_PARKING)
 python violation_detector.py --source car.jpg --violation RED_LIGHT --no-show
 
-# Video enforcement (speed + wrong-way + red-light)
-python violation_detector.py --source traffic.mp4 --distance-meters 12 --allowed-direction down --red-light
+# Batch violation check on a folder of images
+python violation_detector.py --source test_images --speed 90 --no-show
 
-# List issued challans or register a vehicle owner in SQLite
+# Video enforcement (speed lines + wrong-way + red-light detection)
+python violation_detector.py --source traffic.mp4 --line-a 0.45 --line-b 0.72 --distance-meters 12 --allowed-direction down --red-light
+```
+
+### 5. Manage Vehicle Registry & E-Challan Ledger (CLI)
+
+```bash
+# List recent issued E-Challans from SQLite
 python challan_service.py --list
+
+# Filter E-Challans by license plate
+python challan_service.py --list --plate "MYPL8S"
+
+# Register or update a vehicle owner in SQLite
 python challan_service.py --register --plate "LB66HXX" --owner "Jane Doe" --email "jane@example.com" --phone "+92-300-1112233" --model "Tesla Model X"
 ```
 
-### Optional: Live Email Alerts (SMTP)
+### 6. Optional: Live Email Alerts (SMTP)
 
-Set these environment variables and pass `--send-email` (otherwise email dispatch runs safely in simulated mode):
+Set these environment variables before launching Streamlit or running `violation_detector.py --send-email` (otherwise email dispatch runs safely in simulated mode):
+
+**Windows (PowerShell):**
 
 ```powershell
 $env:SMTP_HOST = "smtp.gmail.com"
@@ -147,10 +208,21 @@ $env:SMTP_PASSWORD = "your-app-password"
 python violation_detector.py --source car.jpg --speed 85 --send-email --no-show
 ```
 
+**Linux / macOS (Bash):**
+
+```bash
+export SMTP_HOST="smtp.gmail.com"
+export SMTP_PORT="587"
+export SMTP_USER="your-email@gmail.com"
+export SMTP_PASSWORD="your-app-password"
+python violation_detector.py --source car.jpg --speed 85 --send-email --no-show
+```
+
 ---
 
 ## Tech Stack
 
+- **Web UI & Dashboard:** [Streamlit](https://streamlit.io/) & [Pandas](https://pandas.pydata.org/)
 - **Detection & Tracking:** [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) (`Koushim/yolov8-license-plate-detection` + `yolov8n.pt`)
 - **OCR:** [EasyOCR](https://github.com/JaidedAI/EasyOCR) with upscaling + bilateral denoising + CLAHE
 - **Image & Slip Rendering:** [OpenCV](https://opencv.org/) & NumPy
