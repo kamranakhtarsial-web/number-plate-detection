@@ -6,33 +6,27 @@ It detects vehicle license plates in images, folders, videos, and live webcams, 
 
 ---
 
-## Visual Showcase
+## Visual Showcase — Streamlit Command Center (`app.py`)
 
-### 1. Streamlit Command Center UI (`app.py`)
+Run `streamlit run app.py` and open `http://localhost:8501` to access all four interactive workspaces:
 
-Run `streamlit run app.py` to open the interactive web dashboard at `http://localhost:8501`:
+### 1. ANPR Plate Scanner & Breakdown
 
-| Plate Scanner (`car.jpg` · `MYPL8S` at 94.6% OCR) | E-Challan Ledger & KPI Analytics |
+| Plate Scanner (`car.jpg` · `MYPL8S` at 94.6% OCR) | Detected Plate Breakdown & SQLite Owner Match |
 | :---: | :---: |
-| <img src="docs/streamlit_plate_scanner.png" width="440" alt="Streamlit Plate Scanner UI" /> | <img src="docs/streamlit_challan_ledger.png" width="440" alt="Streamlit E-Challan Ledger UI" /> |
+| <img src="docs/streamlit_plate_scanner.png" width="440" alt="Streamlit Plate Scanner UI" /> | <img src="docs/streamlit_plate_breakdown.png" width="440" alt="Streamlit Plate Breakdown UI" /> |
 
-### 2. License Plate Detection (`number_plate_detection.py`)
+### 2. Violation Enforcement & E-Challan Ledger
 
-| Sample Input (`car.jpg`) | Annotated Output (`MYPL8S` · 95% confidence) |
+| Violation & E-Challan Studio (Speed Radar & Slip PNG) | E-Challan Ledger & KPI Analytics |
 | :---: | :---: |
-| <img src="car.jpg" width="380" alt="Original sample car" /> | <img src="docs/car_detected.jpg" width="380" alt="Detected plate MYPL8S" /> |
+| <img src="docs/streamlit_violation_studio.png" width="440" alt="Streamlit Violation Studio UI" /> | <img src="docs/streamlit_challan_ledger.png" width="440" alt="Streamlit E-Challan Ledger UI" /> |
 
-### 3. Automated E-Challan Notices (`violation_detector.py` + `challan_service.py`)
+### 3. Slip Inspector & Registry Configuration
 
-Each triggered violation saves an evidence frame, embeds the cropped plate, looks up vehicle ownership in SQLite, and generates a printable slip:
-
-| Registered Vehicle (`MYPL8S` · Major Overspeeding) | Highway Traffic (`MH20DV2363` · Major Overspeeding) |
+| Challan Slip Inspector & Payment Status | SQLite Vehicle Registry & Live `rules.json` Editor |
 | :---: | :---: |
-| <img src="docs/challan_mypl8s_slip.png" width="430" alt="E-Challan Slip MYPL8S" /> | <img src="docs/challan_mh20dv2363_slip.png" width="430" alt="E-Challan Slip MH20DV2363" /> |
-
-| UK Plate (`LB66HXX` · Major Overspeeding) | Night / Snow Scene (`CALI4YA` · Red Light Violation) |
-| :---: | :---: |
-| <img src="docs/challan_lb66hxx_slip.png" width="430" alt="E-Challan Slip LB66HXX" /> | <img src="docs/challan_cali4ya_slip.png" width="430" alt="E-Challan Slip CALI4YA" /> |
+| <img src="docs/streamlit_slip_inspector.png" width="440" alt="Streamlit Slip Inspector UI" /> | <img src="docs/streamlit_registry_rules.png" width="440" alt="Streamlit Registry & Rules UI" /> |
 
 ---
 
