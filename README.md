@@ -1,5 +1,7 @@
 # Automatic Number Plate Recognition (ANPR) & E-Challan System
 
+> **Live Interactive App:** [`anpr-echallan-kamran.streamlit.app`](https://anpr-echallan-kamran.streamlit.app/) · **Kaggle CV Notebook:** [ANPR: License Plate Detection (YOLOv8 + EasyOCR)](https://www.kaggle.com/code/kamranakhtar646/anpr-license-plate-detection-yolov8-easyocr)
+
 An end-to-end **ANPR and Automated Traffic E-Challan System** built with **YOLOv8**, **EasyOCR**, **OpenCV**, **SQLite**, **Streamlit**, and **Hugging Face Hub**.
 
 It detects vehicle license plates in images, folders, videos, and live webcams, evaluates configurable driving rules (`rules.json`), looks up registered owners in SQLite, generates printable **E-Challan PNG slips** with evidence photos, optionally sends SMTP email alerts, and provides an interactive **Streamlit Command Center UI**.
